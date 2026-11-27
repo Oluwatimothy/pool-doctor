@@ -26,7 +26,7 @@
 | Deploy on testnet | `PoolDoctorLedger` at [`0xFeD2f625B8a24f70BD9C96BfAaefAF98aAbacb70`](https://explore.qore.network/address/0xFeD2f625B8a24f70BD9C96BfAaefAF98aAbacb70) | deploy tx `0xe1c270152bcb8253abe910316fc32d77ed9b5be26cbe0db74337554a40aff1f3` |
 | A hybrid-signed transaction | A treatment from QoreX: 3 × `MsgSwapExactIn` in one transaction, carrying the ML-DSA-87 extension (QoreX `shield: shielded`) | [`0C74A3C1…3E05974`](https://explore.qore.network/tx/0C74A3C18A16060633EB6604C20A0C91280E209FA5441ADAFBE45844B3E05974) |
 
-More hybrid-signed transactions by the doctor account: ML-DSA-87 key registration with proof of possession `BCEAC381…F68126`, scoped EVM window `46AD15F8…C6ED43`. First certified round (signature verified on chain by `pqcVerify`): `0xc174afe6aee44dfe763a39165adbbe6716279f5d4cf6184802c87c651333f75f`.
+More hybrid-signed transactions by the doctor account: ML-DSA-87 key registration with proof of possession `BCEAC381…F68126`, scoped EVM window `46AD15F8…C6ED43`. Certified rounds (signature verified on chain by `pqcVerify`): round 1 `0xc174afe6aee44dfe763a39165adbbe6716279f5d4cf6184802c87c651333f75f`, round 2 `0x75292b5ab9e0e48446cfb9df5bf9ddfcd8152c7bd6fe72580afaa6cab6800129`.
 
 ## What it does
 
@@ -48,7 +48,7 @@ More hybrid-signed transactions by the doctor account: ML-DSA-87 key registratio
 - verifies the signature with the `pqcVerify` precompile (`0x…0a01`),
 - refuses replays (rounds strictly increase) and anything signed for another chain id.
 
-No owner, no admin, no upgrade, no pause. Anyone may relay a round; only the doctor's ML-DSA-87 key can sign one. Other contracts can call `isHealthy(poolId, maxAge)` before they trade against a pool. A GitHub Action runs the rounds every 6 hours ([`.github/workflows/rounds.yml`](.github/workflows/rounds.yml)); the relaying EVM window is opened by a hybrid-signed message and admits **one** transaction to **one** contract.
+No owner, no admin, no upgrade, no pause. Anyone may relay a round; only the doctor's ML-DSA-87 key can sign one. Other contracts can call `isHealthy(poolId, maxAge)` before they trade against a pool. Rounds are run with `npm run rounds` (two are on chain so far); [`.github/workflows/rounds.yml`](.github/workflows/rounds.yml) runs the same script from GitHub once the doctor's key is added as the `QORE_MNEMONIC` repository secret. The relaying EVM window is opened by a hybrid-signed message and admits **one** transaction to **one** contract.
 
 **3. Treat.** The cure for a mispriced pool is a trade: sell into it what it overprices. The Doctor routes that trade as a loop that starts and ends in QOR through healthy pools, sizes every leg under the chain's 5% price-impact rule (`max_swap_impact_bps = 500`; we stay under 4.5%), checks each leg with the chain's quote endpoint, and sends all legs as **one** native transaction. The last leg's `min_out` is at least the QOR that went in, so if the trade would not pay for itself the chain cancels everything. QoreX shows every swap decoded and adds the ML-DSA-87 signature. The arbitrage profit is the healer's fee: that is how markets correct themselves.
 
@@ -60,7 +60,7 @@ flowchart LR
     UI -->|eth_call + local ML-DSA-87 verify| L
   end
   QX -->|hybrid-signed tx| AMM
-  subgraph Doctor["Doctor (GitHub Action, every 6 h)"]
+  subgraph Doctor["Doctor (rounds.ts)"]
     R[rounds.ts: same engine] -->|pqcSign one round| S[signature]
     R -->|hybrid MsgOpenEVMWindow: 1 tx, ledger only| W[EVM window]
   end
