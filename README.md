@@ -1,8 +1,10 @@
 # Pool Doctor
 
+[![Built on QoreChain](https://build.qorechain.io/badge/pool-doctor.svg)](https://build.qorechain.io/p/pool-doctor)
+
 **A clinic for QoreChain's markets.** Pool Doctor examines every pool in QoreChain's built-in exchange (the native AMM), works out what each token is really worth, and shows which pools are lying. It writes a post-quantum signed health certificate for every pool on chain, and lets anyone treat a sick pool in **one hybrid ML-DSA-87 signed transaction** that cannot lose QOR.
 
-**Live app:** [pool-doctor-three.vercel.app](https://pool-doctor-three.vercel.app) · Category: **Quantum Pass** · Network: QoreChain testnet `qorechain-diana` · License: MIT
+**Live app:** [pool-doctor-three.vercel.app](https://pool-doctor-three.vercel.app) · **Demo video (1:49):** [on X](https://x.com/Tim_0x1/status/2126434925985292300) · **Project page:** [build.qorechain.io/p/pool-doctor](https://build.qorechain.io/p/pool-doctor) · Category: **Quantum Pass** · Network: QoreChain testnet `qorechain-diana` · License: MIT
 
 ![Pool Doctor](docs/cover.png)
 
