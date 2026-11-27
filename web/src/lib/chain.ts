@@ -10,6 +10,26 @@ export const LEDGER_DEPLOY_BLOCK = 10_870_897n;
 
 export const explorerTx = (hash: string) => `${EXPLORER}/tx/${hash.replace(/^0x/, "").toUpperCase()}`;
 export const explorerEvmTx = (hash: string) => `${EXPLORER}/tx/${hash}`;
+
+const nativeCache = new Map<string, string>();
+/** The explorer indexes transactions by their native (Cosmos) hash; find it for an EVM 0x hash. */
+export async function nativeHash(h: string): Promise<string> {
+  if (!h.startsWith("0x")) return h.toUpperCase();
+  const hit = nativeCache.get(h.toLowerCase());
+  if (hit) return hit;
+  try {
+    const q = encodeURIComponent(`ethereum_tx.ethereumTxHash='${h.toLowerCase()}'`);
+    const res = await fetch(`${REST}/cosmos/tx/v1beta1/txs?query=${q}&limit=1`);
+    const t = ((await res.json()) as { tx_responses?: { txhash: string }[] }).tx_responses?.[0]?.txhash;
+    if (t) {
+      nativeCache.set(h.toLowerCase(), t);
+      return t;
+    }
+  } catch {
+    /* fall back to the 0x hash */
+  }
+  return h;
+}
 export const explorerAddress = (addr: string) => `${EXPLORER}/address/${addr}`;
 
 const diana = defineChain({

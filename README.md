@@ -23,10 +23,10 @@
 |---|---|---|
 | Built with `create-qorechain-dapp` | `web/` was scaffolded with the `fullstack-web` template and `contracts/` with the `foundry` template (`create-qorechain-dapp@0.14.0`) | `web/package.json`, `contracts/scripts/window.ts` |
 | Connect QoreX | `web/src/lib/chain.ts`: `window.qorex.native.enable / getKey / signAndBroadcast` | the app's **Connect QoreX** button |
-| Deploy on testnet | `PoolDoctorLedger` at [`0xFeD2f625B8a24f70BD9C96BfAaefAF98aAbacb70`](https://explore.qore.network/address/0xFeD2f625B8a24f70BD9C96BfAaefAF98aAbacb70) | deploy tx `0xe1c270152bcb8253abe910316fc32d77ed9b5be26cbe0db74337554a40aff1f3` |
+| Deploy on testnet | `PoolDoctorLedger` at [`0xFeD2f625B8a24f70BD9C96BfAaefAF98aAbacb70`](https://explore.qore.network/address/0xFeD2f625B8a24f70BD9C96BfAaefAF98aAbacb70) | deploy tx [`0xe1c27015…aff1f3`](https://explore.qore.network/tx/2780E8B6D62879347BD77123D2BE1E22B2F751595F2DE8AEB60E8F6D4DA74DC4) |
 | A hybrid-signed transaction | A treatment from QoreX: 3 × `MsgSwapExactIn` in one transaction, carrying the ML-DSA-87 extension (QoreX `shield: shielded`) | [`0C74A3C1…3E05974`](https://explore.qore.network/tx/0C74A3C18A16060633EB6604C20A0C91280E209FA5441ADAFBE45844B3E05974) |
 
-More hybrid-signed transactions by the doctor account: ML-DSA-87 key registration with proof of possession `BCEAC381…F68126`, scoped EVM window `46AD15F8…C6ED43`. Certified rounds (signature verified on chain by `pqcVerify`): round 1 `0xc174afe6aee44dfe763a39165adbbe6716279f5d4cf6184802c87c651333f75f`, round 2 `0x75292b5ab9e0e48446cfb9df5bf9ddfcd8152c7bd6fe72580afaa6cab6800129`.
+More hybrid-signed transactions by the doctor account: ML-DSA-87 key registration with proof of possession `BCEAC381…F68126`, scoped EVM window `46AD15F8…C6ED43`. Certified rounds (signature verified on chain by `pqcVerify`): round 1 [`0xc174afe6…33f75f`](https://explore.qore.network/tx/32B9064509677F62A99A9F31AAEAEB8C465E807D6BFFDBD6F9FF272ADE9B1CDA), round 2 [`0x75292b5a…800129`](https://explore.qore.network/tx/8FDE498D82FF1B021C8230BF200F1C2936F2463DB115C753FC7EAB8248E1453A). (The explorer indexes EVM transactions by their native hash; the links use it.)
 
 ## What it does
 

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LEDGER_ADDRESS } from "../lib/ledger-abi";
-import { explorerAddress, explorerEvmTx, verifyRoundInBrowser, type LedgerState, type RoundEvent, type VerifiedRound } from "../lib/chain";
+import { explorerAddress, explorerTx, nativeHash, verifyRoundInBrowser, type LedgerState, type RoundEvent, type VerifiedRound } from "../lib/chain";
 import { shortAddr, shortHash } from "../lib/format";
 
 export function Certificates({ ledger, rounds }: { ledger: LedgerState | null; rounds: RoundEvent[] | null }) {
@@ -59,7 +59,7 @@ export function Certificates({ ledger, rounds }: { ledger: LedgerState | null; r
                     <td className="mono">#{r.round.toString()}</td>
                     <td className="mono">{r.height.toLocaleString("en-US")}</td>
                     <td className="mono">{r.pools.toString()}</td>
-                    <td className="mono"><a href={explorerEvmTx(r.txHash)} target="_blank" rel="noreferrer">{shortHash(r.txHash)}</a></td>
+                    <td className="mono"><EvmTxLink hash={r.txHash} /></td>
                     <td>
                       <button className="btn btn--paper btn--sm" onClick={() => verify(r.txHash)} disabled={!!busy}>
                         {busy === r.txHash ? "Verifying…" : "Verify here"}
@@ -100,5 +100,22 @@ export function Certificates({ ledger, rounds }: { ledger: LedgerState | null; r
         </div>
       </div>
     </section>
+  );
+}
+
+/** Link an EVM transaction by its native hash, which is what the explorer indexes. */
+function EvmTxLink({ hash }: { hash: string }) {
+  const [h, setH] = useState("");
+  useEffect(() => {
+    let live = true;
+    void nativeHash(hash).then((x) => live && setH(x));
+    return () => {
+      live = false;
+    };
+  }, [hash]);
+  return h ? (
+    <a href={explorerTx(h)} target="_blank" rel="noreferrer" title={h}>{shortHash(hash)}</a>
+  ) : (
+    <span>{shortHash(hash)}</span>
   );
 }
