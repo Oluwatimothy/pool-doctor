@@ -305,4 +305,59 @@ contract PoolDoctorLedgerTest is Test {
         }
         ledger.certify(second, 1, ids, statuses, devs, sig);
     }
+
+    // ------------------------------------------------------------- more rounds
+
+    event RoundCertified(uint64 indexed round, uint64 height, uint256 pools, bytes32 messageHash, address relayer);
+    event PoolCertified(uint32 indexed poolId, uint8 status, int64 deviationBps, uint64 indexed round);
+
+    function test_certify_emitsOneEventPerPoolAndOneForTheRound() public {
+        _expectGood(1, 99);
+        for (uint256 i; i < ids.length; i++) {
+            vm.expectEmit(true, true, false, true, address(ledger));
+            emit PoolCertified(ids[i], statuses[i], devs[i], 1);
+        }
+        vm.expectEmit(true, false, false, true, address(ledger));
+        emit RoundCertified(1, 99, 3, keccak256(ledger.signedBytes(1, 99, ids, statuses, devs)), address(0xBEEF));
+        vm.prank(address(0xBEEF));
+        ledger.certify(1, 99, ids, statuses, devs, sig);
+    }
+
+    function test_nextRound_updatesCheckupsWithoutDuplicatingPools() public {
+        _expectGood(1, 99);
+        ledger.certify(1, 99, ids, statuses, devs, sig);
+
+        // Round 5 (rounds may skip numbers, never go back): pool 1 is treated, pool 4 is new.
+        ids = [uint32(1), 4];
+        statuses = [uint8(0), 2];
+        devs = [int64(-3), 900];
+        _expectGood(5, 150);
+        vm.warp(5_000);
+        ledger.certify(5, 150, ids, statuses, devs, sig);
+
+        PoolDoctorLedger.Checkup memory c = ledger.checkup(1);
+        assertEq(c.status, 0);
+        assertEq(c.deviationBps, -3);
+        assertEq(c.round, 5);
+        assertEq(ledger.checkup(2).round, 1); // untouched pools keep their last certificate
+        assertEq(ledger.lastRound(), 5);
+        uint32[] memory known = ledger.knownPools();
+        assertEq(known.length, 4);
+        assertEq(known[3], 4);
+        assertTrue(ledger.isHealthy(1, 60));
+    }
+
+    function test_statusName_coversEveryStatusAndRejectsTheRest() public {
+        string[6] memory names = ["STABLE", "WATCH", "FEVER", "CRITICAL", "FLATLINE", "UNKNOWN"];
+        for (uint8 s; s < 6; s++) assertEq(ledger.statusName(s), names[s]);
+        vm.expectRevert(abi.encodeWithSelector(PoolDoctorLedger.BadStatus.selector, uint8(6)));
+        ledger.statusName(6);
+    }
+
+    function test_neverCertifiedPool_readsEmpty() public view {
+        PoolDoctorLedger.Checkup memory c = ledger.checkup(42);
+        assertEq(c.round, 0);
+        assertEq(c.issuedAt, 0);
+        assertEq(ledger.knownPools().length, 0);
+    }
 }

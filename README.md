@@ -90,10 +90,10 @@ flowchart LR
 ```bash
 # web app (Vite + React), proxies REST to the public testnet
 cd web && npm install && npm run dev          # http://localhost:5173
-npm test                                      # 52 tests (vitest): engine, routing, tokens, formatting, explorer links
+npm test                                      # 65 tests (vitest): engine, routing, tokens, formatting, chain reads, QoreX, explorer links
 
 # contracts (Foundry)
-cd contracts && npm install && forge test     # 25 tests incl. fuzzing
+cd contracts && npm install && forge test     # 29 tests incl. fuzzing
 
 # a round (needs the doctor's mnemonic in contracts/.env as QORE_MNEMONIC)
 npm run rounds -- --dry                       # sign + verify in simulation, no transaction
@@ -104,9 +104,10 @@ QoreX must be on testnet: click the version number at the bottom of the QoreX ex
 
 ## Tests
 
-- `contracts/test/PoolDoctorLedger.t.sol`, 25 tests: the exact signed text (golden string shared with the TypeScript tests), tampered status / deviation / signature, replay and older rounds, another chain id, key not registered / no possession proof / wrong algorithm / wrong key length, inactive precompiles returning empty data, input bounds, and two fuzz properties (every field is bound by the signature; rounds must increase).
+- `contracts/test/PoolDoctorLedger.t.sol`, 29 tests: the exact signed text (golden string shared with the TypeScript tests), tampered status / deviation / signature, replay and older rounds, another chain id, key not registered / no possession proof / wrong algorithm / wrong key length, inactive precompiles returning empty data, input bounds, the events emitted per pool and per round, a later round updating checkups without duplicating pools, every status name, an uncertified pool reading empty, and two fuzz properties (every field is bound by the signature; rounds must increase).
 - `web/src/lib/format.test.ts` and `web/src/lib/chain.test.ts`, 13 tests: how prices and deviations are shown at every magnitude (the ×1.34M multiplier, dust in exponent form), status labels, and explorer links (EVM 0x hashes resolved to the native hash the explorer indexes, cached, with a safe fallback).
 - `web/src/lib/engine.more.test.ts` and `web/src/lib/tokens.test.ts`, 20 tests: exact status boundaries, treatment routes that never pass through the sick pool or a dust pool, second opinions on cycles, the impact cap on either side of a pool, dose and slippage behaviour (every leg's minimum is its expected output less exactly the allowance), all six statuses in the round text, and token symbols and decimals read from ERC-20 contracts with a safe fallback.
+- `web/src/lib/chain.rest.test.ts`, 13 tests with a mocked REST API and a mocked QoreX: pools, height and balances (bigints, no float rounding), HTTP errors naming the path, the AMM's own quote with the ERC-20 denom encoded, the chain's second opinion failing on a leg one unit short or at exactly 500 bps, waiting for a transaction (retries, then gives up), and QoreX connection errors in plain words (missing, too old, on mainnet).
 - `web/src/lib/engine.test.ts`, 19 tests: the fit is not bent by a broken pool in any corner of a triangle, status thresholds, flatline and no-second-opinion cases, fee and impact math, prescriptions that never lose QOR and never break the impact rule, and byte equality with the Solidity round text.
 
 ## Honest limits
