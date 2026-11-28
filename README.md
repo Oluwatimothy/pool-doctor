@@ -90,7 +90,7 @@ flowchart LR
 ```bash
 # web app (Vite + React), proxies REST to the public testnet
 cd web && npm install && npm run dev          # http://localhost:5173
-npm test                                      # 32 tests (vitest): engine, formatting, explorer links
+npm test                                      # 52 tests (vitest): engine, routing, tokens, formatting, explorer links
 
 # contracts (Foundry)
 cd contracts && npm install && forge test     # 25 tests incl. fuzzing
@@ -106,6 +106,7 @@ QoreX must be on testnet: click the version number at the bottom of the QoreX ex
 
 - `contracts/test/PoolDoctorLedger.t.sol`, 25 tests: the exact signed text (golden string shared with the TypeScript tests), tampered status / deviation / signature, replay and older rounds, another chain id, key not registered / no possession proof / wrong algorithm / wrong key length, inactive precompiles returning empty data, input bounds, and two fuzz properties (every field is bound by the signature; rounds must increase).
 - `web/src/lib/format.test.ts` and `web/src/lib/chain.test.ts`, 13 tests: how prices and deviations are shown at every magnitude (the ×1.34M multiplier, dust in exponent form), status labels, and explorer links (EVM 0x hashes resolved to the native hash the explorer indexes, cached, with a safe fallback).
+- `web/src/lib/engine.more.test.ts` and `web/src/lib/tokens.test.ts`, 20 tests: exact status boundaries, treatment routes that never pass through the sick pool or a dust pool, second opinions on cycles, the impact cap on either side of a pool, dose and slippage behaviour (every leg's minimum is its expected output less exactly the allowance), all six statuses in the round text, and token symbols and decimals read from ERC-20 contracts with a safe fallback.
 - `web/src/lib/engine.test.ts`, 19 tests: the fit is not bent by a broken pool in any corner of a triangle, status thresholds, flatline and no-second-opinion cases, fee and impact math, prescriptions that never lose QOR and never break the impact rule, and byte equality with the Solidity round text.
 
 ## Honest limits
