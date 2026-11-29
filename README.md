@@ -90,7 +90,7 @@ flowchart LR
 ```bash
 # web app (Vite + React), proxies REST to the public testnet
 cd web && npm install && npm run dev          # http://localhost:5173
-npm test                                      # 65 tests (vitest): engine, routing, tokens, formatting, chain reads, QoreX, explorer links
+npm test                                      # 88 tests (vitest): engine, routing, tokens, formatting, chain reads, ledger, ML-DSA-87 re-verification, QoreX
 
 # contracts (Foundry)
 cd contracts && npm install && forge test     # 29 tests incl. fuzzing
@@ -108,6 +108,8 @@ QoreX must be on testnet: click the version number at the bottom of the QoreX ex
 - `web/src/lib/format.test.ts` and `web/src/lib/chain.test.ts`, 13 tests: how prices and deviations are shown at every magnitude (the ×1.34M multiplier, dust in exponent form), status labels, and explorer links (EVM 0x hashes resolved to the native hash the explorer indexes, cached, with a safe fallback).
 - `web/src/lib/engine.more.test.ts` and `web/src/lib/tokens.test.ts`, 20 tests: exact status boundaries, treatment routes that never pass through the sick pool or a dust pool, second opinions on cycles, the impact cap on either side of a pool, dose and slippage behaviour (every leg's minimum is its expected output less exactly the allowance), all six statuses in the round text, and token symbols and decimals read from ERC-20 contracts with a safe fallback.
 - `web/src/lib/chain.rest.test.ts`, 13 tests with a mocked REST API and a mocked QoreX: pools, height and balances (bigints, no float rounding), HTTP errors naming the path, the AMM's own quote with the ERC-20 denom encoded, the chain's second opinion failing on a leg one unit short or at exactly 500 bps, waiting for a transaction (retries, then gives up), and QoreX connection errors in plain words (missing, too old, on mainnet).
+- `web/src/lib/ledger.test.ts`, 9 tests against a mocked JSON-RPC node: reading the doctor, the last round and every pool's certificate; certified rounds newest first in 9,000-block pages that never go below the deploy block; and the in-browser re-verification run with a **real ML-DSA-87 key**: signature taken from the calldata, key fetched from the registry, valid when untouched, invalid when one signature byte is flipped or the round text differs, and a missing proof of possession reported.
+- `web/src/lib/treat.test.ts`, 14 tests: the treatment decoded back from QoreX's request (one transaction, every leg with its own minimum, gas per leg), why a simulated route cannot run (impact rule or zero output), legs chained on the guaranteed amount, and "how long ago" at every boundary.
 - `web/src/lib/engine.test.ts`, 19 tests: the fit is not bent by a broken pool in any corner of a triangle, status thresholds, flatline and no-second-opinion cases, fee and impact math, prescriptions that never lose QOR and never break the impact rule, and byte equality with the Solidity round text.
 
 ## Honest limits
