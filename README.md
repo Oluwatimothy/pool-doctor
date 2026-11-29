@@ -16,6 +16,7 @@
 2. Click **Bed 01** to open its chart: findings, the consensus price, the treatment route, the guaranteed minimum. Every leg is re-checked against the chain's own quote engine before you can sign.
 3. In **Certificates**, press **Verify here** on any round. Your browser pulls the ML-DSA-87 signature out of the transaction calldata, fetches the doctor's key from QoreChain's key registry, and verifies it locally (no server involved).
 4. On chain: the treatment and the certificate transactions are linked in the table below.
+5. Or skip the browser: `cd contracts && npm install && npm run verify` re-checks the whole ledger from testnet with no keys (see below). CI runs it on every push and weekly.
 
 ## Quantum Pass requirements, with proof
 
@@ -98,6 +99,22 @@ cd contracts && npm install && forge test     # 29 tests incl. fuzzing
 # a round (needs the doctor's mnemonic in contracts/.env as QORE_MNEMONIC)
 npm run rounds -- --dry                       # sign + verify in simulation, no transaction
 npm run rounds                                # sign + record
+
+# re-verify everything on testnet: read-only, no keys, no .env
+npm run verify
+```
+
+`npm run verify` checks, from the chain alone: the doctor's key in QoreChain's registry (registered, ML-DSA-87, proof of possession); for every `RoundCertified` event, that the transaction succeeded and called `certify`, that the ML-DSA-87 signature in its calldata verifies **locally** over the bytes the contract rebuilds, and that rounds only increase; and that every pool's stored checkup matches the last round that named it. It exits non-zero if anything fails. Output today:
+
+```
+  ok   doctor's ML-DSA-87 key is registered (2,592 bytes)
+  ok   doctor's key has proof of possession
+round 1 at height 10871049: 7 pools, tx 0xc174afe6…33f75f
+  ok     ML-DSA-87 signature verifies locally against the registered key
+round 2 at height 10873149: 7 pools, tx 0x75292b5a…800129
+  ok     ML-DSA-87 signature verifies locally against the registered key
+  ok   every pool's stored checkup matches its last signed round (7/7)
+All checks passed.
 ```
 
 QoreX must be on testnet: click the version number at the bottom of the QoreX extension 7 times to enable Developer mode, then **Switch to testnet (diana)**.

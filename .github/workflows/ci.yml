@@ -2,6 +2,8 @@ name: ci
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # weekly: re-verify the ledger on testnet
 jobs:
   contracts:
     runs-on: ubuntu-latest
@@ -20,3 +22,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+  chain:
+    # Read-only re-verification of the deployed ledger on qorechain-diana. No secrets.
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: contracts } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: contracts/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run verify

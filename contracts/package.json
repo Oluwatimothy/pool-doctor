@@ -11,7 +11,8 @@
     "window": "tsx --env-file=.env scripts/window.ts",
     "deploy:testnet": "forge script script/Deploy.s.sol --rpc-url qorechain_testnet --broadcast",
     "typecheck": "tsc --noEmit",
-    "rounds": "tsx --env-file=.env scripts/rounds.ts"
+    "rounds": "tsx --env-file=.env scripts/rounds.ts",
+    "verify": "tsx scripts/verify.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",
