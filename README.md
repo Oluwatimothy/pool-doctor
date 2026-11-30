@@ -12,7 +12,7 @@
 
 ## Judge it in 3 minutes
 
-1. Open the live app. The **ward** reads all native AMM pools live from `diana` and diagnoses them. Today, pool 1 (fETH/QOR) is **critical**: it prices fETH about 1.3 million times above what the rest of the market says.
+1. Open the live app. The **ward** reads all native AMM pools live from `diana` and diagnoses them. At round 3 (30 Nov, height 10,999,486), two pools are **critical**: pool 1 (fETH/QOR) prices fETH about 770,000 times above what the rest of the market says (it was 1.3 million times at round 1, so someone has been trading it back), and pool 5 (fBTC/fUSD) has fallen to 99.35% *below* the market, a new case since round 2.
 2. Click **Bed 01** to open its chart: findings, the consensus price, the treatment route, the guaranteed minimum. Every leg is re-checked against the chain's own quote engine before you can sign.
 3. In **Certificates**, press **Verify here** on any round. Your browser pulls the ML-DSA-87 signature out of the transaction calldata, fetches the doctor's key from QoreChain's key registry, and verifies it locally (no server involved).
 4. On chain: the treatment and the certificate transactions are linked in the table below.
@@ -27,7 +27,7 @@
 | Deploy on testnet | `PoolDoctorLedger` at [`0xFeD2f625B8a24f70BD9C96BfAaefAF98aAbacb70`](https://explore.qore.network/address/0xFeD2f625B8a24f70BD9C96BfAaefAF98aAbacb70) | deploy tx [`0xe1c27015…aff1f3`](https://explore.qore.network/tx/2780E8B6D62879347BD77123D2BE1E22B2F751595F2DE8AEB60E8F6D4DA74DC4) |
 | A hybrid-signed transaction | A treatment from QoreX: 3 × `MsgSwapExactIn` in one transaction, carrying the ML-DSA-87 extension (QoreX `shield: shielded`) | [`0C74A3C1…3E05974`](https://explore.qore.network/tx/0C74A3C18A16060633EB6604C20A0C91280E209FA5441ADAFBE45844B3E05974) |
 
-More hybrid-signed transactions by the doctor account: ML-DSA-87 key registration with proof of possession `BCEAC381…F68126`, scoped EVM window `46AD15F8…C6ED43`. Certified rounds (signature verified on chain by `pqcVerify`): round 1 [`0xc174afe6…33f75f`](https://explore.qore.network/tx/32B9064509677F62A99A9F31AAEAEB8C465E807D6BFFDBD6F9FF272ADE9B1CDA), round 2 [`0x75292b5a…800129`](https://explore.qore.network/tx/8FDE498D82FF1B021C8230BF200F1C2936F2463DB115C753FC7EAB8248E1453A). (The explorer indexes EVM transactions by their native hash; the links use it.)
+More hybrid-signed transactions by the doctor account: ML-DSA-87 key registration with proof of possession `BCEAC381…F68126`, scoped EVM window `46AD15F8…C6ED43`. Certified rounds (signature verified on chain by `pqcVerify`): round 1 [`0xc174afe6…33f75f`](https://explore.qore.network/tx/32B9064509677F62A99A9F31AAEAEB8C465E807D6BFFDBD6F9FF272ADE9B1CDA), round 2 [`0x75292b5a…800129`](https://explore.qore.network/tx/8FDE498D82FF1B021C8230BF200F1C2936F2463DB115C753FC7EAB8248E1453A), round 3 [`0xed99b825…7612de`](https://explore.qore.network/tx/02A4E24AC593BDFEE37CE931F9A314FE48953758E94922664EC098ABAD79FE26) (window `4785E155…034EB2`). (The explorer indexes EVM transactions by their native hash; the links use it.)
 
 ## What it does
 
@@ -113,6 +113,9 @@ round 1 at height 10871049: 7 pools, tx 0xc174afe6…33f75f
   ok     ML-DSA-87 signature verifies locally against the registered key
 round 2 at height 10873149: 7 pools, tx 0x75292b5a…800129
   ok     ML-DSA-87 signature verifies locally against the registered key
+round 3 at height 10999486: 7 pools, tx 0xed99b825…7612de
+  ok     ML-DSA-87 signature verifies locally against the registered key
+  ok   ledger's lastRound (3) is the newest certified round
   ok   every pool's stored checkup matches its last signed round (7/7)
 All checks passed.
 ```
